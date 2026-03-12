@@ -17,6 +17,13 @@ public class AppSettings
     /// <summary>Nome do dispositivo Bluetooth (opcional)</summary>
     public string BluetoothName { get; set; } = "";
 
+    public AppSettings Clone() => new()
+    {
+        PythonPath       = PythonPath,
+        TiMiniScriptPath = TiMiniScriptPath,
+        BluetoothName    = BluetoothName
+    };
+
     // Caminho do arquivo de configurações (mesmo diretório do executável)
     private static readonly string SettingsFilePath = Path.Combine(
         AppDomain.CurrentDomain.BaseDirectory,

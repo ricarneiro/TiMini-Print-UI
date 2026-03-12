@@ -16,17 +16,28 @@ Interface gráfica desktop (WPF / Windows) para imprimir documentos em impressor
 
 - Windows 10/11
 - .NET 8 Runtime
-- Python 3 com [TiMini-Print](https://github.com/Dejniel/TiMini-Print) instalado
+- Python 3
+- **TiMini-Print** instalado (veja abaixo)
+
+## Instalando o TiMini-Print
+
+Este aplicativo depende do [TiMini-Print](https://github.com/Dejniel/TiMini-Print) para comunicar com a impressora térmica via Bluetooth. Siga as instruções do repositório original para instalar:
+
+1. Acesse [https://github.com/Dejniel/TiMini-Print](https://github.com/Dejniel/TiMini-Print)
+2. Siga as instruções de instalação da página (clone ou baixe o repositório e instale as dependências Python indicadas no `README` do projeto)
+3. Anote o caminho completo onde o arquivo `timiniprint.py` foi salvo — você vai precisar dele na configuração abaixo
 
 ## Configuração
 
 Abra o menu **Configurações** e preencha:
 
-| Campo | Exemplo |
-|---|---|
-| `python.exe` | `python3` ou `C:\Python312\python.exe` |
-| `timiniprint.py` | `C:\apps\TiMini-Print\timiniprint.py` |
-| `Bluetooth (nome)` | `MX06` *(deixe em branco para detecção automática)* |
+| Campo | Exemplo | Observação |
+|---|---|---|
+| `python.exe` | `python3` ou `C:\Python312\python.exe` | Caminho do interpretador Python 3 |
+| `timiniprint.py` | `C:\apps\TiMini-Print\timiniprint.py` | **Caminho completo** até o arquivo `timiniprint.py` |
+| `Bluetooth (nome)` | `MX06` | Nome do dispositivo; deixe em branco para detecção automática |
+
+> **Importante:** o campo `timiniprint.py` deve conter o caminho completo incluindo o nome do arquivo ao final, por exemplo `C:\apps\TiMini-Print\timiniprint.py`. O aplicativo não encontrará o script se o caminho terminar apenas na pasta.
 
 ## Uso
 

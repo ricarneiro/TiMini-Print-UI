@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TiMiniEditor.SettingsWindow"
+        Title="Configurações"
+        Width="460" Height="240"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <!-- python.exe -->
+        <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="python.exe:" Margin="0,6"/>
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="130,6,0,6">
+            <TextBox x:Name="TxtPythonPath" Grid.Column="0" Height="28"
+                     VerticalContentAlignment="Center" Margin="0,0,4,0"/>
+            <Button  x:Name="BtnPythonBrowse" Grid.Column="1" Content="..."
+                     Width="30" Height="28" Click="BtnPythonBrowse_Click"
+                     ToolTip.Tip="Procurar python.exe"/>
+        </Grid>
+
+        <!-- timiniprint.py -->
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="timiniprint.py:" Margin="0,6"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="130,6,0,6">
+            <TextBox x:Name="TxtScriptPath" Grid.Column="0" Height="28"
+                     VerticalContentAlignment="Center" Margin="0,0,4,0"/>
+            <Button  x:Name="BtnScriptBrowse" Grid.Column="1" Content="..."
+                     Width="30" Height="28" Click="BtnScriptBrowse_Click"
+                     ToolTip.Tip="Procurar timiniprint.py"/>
+        </Grid>
+
+        <!-- Bluetooth -->
+        <TextBlock Grid.Row="2" VerticalAlignment="Center" Text="Bluetooth (nome):"
+                   Margin="0,6" ToolTip.Tip="Nome do dispositivo Bluetooth (opcional)"/>
+        <TextBox x:Name="TxtBluetooth" Grid.Row="2" Height="28" Margin="130,6,0,6"
+                 VerticalContentAlignment="Center"
+                 ToolTip.Tip="Deixe em branco para detecção automática"/>
+
+        <!-- Dica -->
+        <TextBlock Grid.Row="3" Text="Dica: caminhos relativos partem da pasta do executável."
+                   Foreground="#777777" FontSize="10" VerticalAlignment="Bottom" Margin="0,4"/>
+
+        <!-- Botões -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="BtnOk"       Content="OK"       Width="80" Height="30"
+                    Margin="0,0,8,0" Click="BtnOk_Click" IsDefault="True"/>
+            <Button x:Name="BtnCancelar" Content="Cancelar" Width="80" Height="30"
+                    Click="BtnCancelar_Click" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

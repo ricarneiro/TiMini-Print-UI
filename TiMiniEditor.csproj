@@ -1,27 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>TiMiniEditor</AssemblyName>
     <RootNamespace>TiMiniEditor</RootNamespace>
-    <ApplicationIcon>Assets\printer.ico</ApplicationIcon>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
-    <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>false</SelfContained>
+    <!-- BuiltInComInteropSupport necessário para Avalonia no Windows -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="PdfSharp" Version="6.2.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Ícone placeholder embutido como recurso -->
-    <Resource Include="Assets\printer.ico" Condition="Exists('Assets\printer.ico')" />
+    <!-- UI: Avalonia (cross-platform, substitui WPF) -->
+    <PackageReference Include="Avalonia"              Version="11.2.2" />
+    <PackageReference Include="Avalonia.Desktop"      Version="11.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.2" />
+    <!-- Editor de texto rico para Avalonia -->
+    <PackageReference Include="Avalonia.AvaloniaEdit"  Version="11.2.2" />
+    <!-- Geração de PDF -->
+    <PackageReference Include="PdfSharp"              Version="6.2.0"  />
   </ItemGroup>
 
 </Project>

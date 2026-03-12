@@ -1,0 +1,189 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avEdit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+        x:Class="TiMiniEditor.MainWindow"
+        Title="TiMini Editor 🖨️"
+        Width="820" Height="700"
+        MinWidth="700" MinHeight="540"
+        FontSize="14"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <!-- Botão de formatação padrão -->
+        <Style Selector="Button.fmt">
+            <Setter Property="MinWidth"  Value="38"/>
+            <Setter Property="Height"    Value="34"/>
+            <Setter Property="Padding"   Value="8,4"/>
+            <Setter Property="Margin"    Value="2,0"/>
+            <Setter Property="FontSize"  Value="14"/>
+        </Style>
+        <!-- ToggleButton de formatação -->
+        <Style Selector="ToggleButton.fmt">
+            <Setter Property="MinWidth"      Value="38"/>
+            <Setter Property="Height"        Value="34"/>
+            <Setter Property="Padding"       Value="8,4"/>
+            <Setter Property="Margin"        Value="2,0"/>
+            <Setter Property="FontSize"      Value="14"/>
+            <Setter Property="Background"    Value="#E8E8E8"/>
+            <Setter Property="BorderBrush"   Value="#AAAAAA"/>
+        </Style>
+        <Style Selector="ToggleButton.fmt:checked">
+            <Setter Property="Background"  Value="#BDE3FF"/>
+            <Setter Property="BorderBrush" Value="#4A90D9"/>
+            <Setter Property="Foreground"  Value="#003070"/>
+        </Style>
+        <!-- Botão mini (zoom) -->
+        <Style Selector="Button.mini">
+            <Setter Property="Width"    Value="34"/>
+            <Setter Property="Height"   Value="34"/>
+            <Setter Property="Padding"  Value="4"/>
+            <Setter Property="Margin"   Value="2,0"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <!-- Menu maior -->
+        <Style Selector="Menu">
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- ===== MENU ===== -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_Arquivo">
+                <MenuItem Header="_Novo"  Click="MenuNovo_Click"  InputGesture="Ctrl+N"/>
+                <Separator/>
+                <MenuItem Header="_Sair"  Click="MenuSair_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Configurações" Click="MenuConfiguracoes_Click"/>
+            <MenuItem Header="_Log"           Click="MenuVerLog_Click"
+                      ToolTip.Tip="Ver saída completa do Python"/>
+            <MenuItem Header="_Ajuda">
+                <MenuItem Header="_Sobre" Click="MenuSobre_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ===== TOOLBAR ===== -->
+        <Border Grid.Row="1" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1"
+                Background="#F5F5F5" Padding="6,4">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                <!-- Negrito / Itálico / Sublinhado -->
+                <ToggleButton x:Name="BtnBold"      Classes="fmt" FontWeight="Bold"
+                              Click="BtnBold_Click"      ToolTip.Tip="Negrito">B</ToggleButton>
+                <ToggleButton x:Name="BtnItalic"    Classes="fmt" FontStyle="Italic"
+                              Click="BtnItalic_Click"    ToolTip.Tip="Itálico">I</ToggleButton>
+                <ToggleButton x:Name="BtnUnderline" Classes="fmt"
+                              Click="BtnUnderline_Click" ToolTip.Tip="Sublinhado">
+                    <TextBlock TextDecorations="Underline" FontSize="14">U</TextBlock>
+                </ToggleButton>
+
+                <Rectangle Width="1" Height="24" Fill="#CCCCCC" Margin="6,0"/>
+
+                <!-- Tamanho de fonte -->
+                <TextBlock VerticalAlignment="Center" Margin="2,0,4,0" Text="Tam:" FontSize="13"/>
+                <ComboBox x:Name="CmbFontSize" Width="68" Height="34" FontSize="13"
+                          SelectionChanged="CmbFontSize_SelectionChanged"
+                          ToolTip.Tip="Tamanho da fonte">
+                    <ComboBoxItem Content="8"/>
+                    <ComboBoxItem Content="10"/>
+                    <ComboBoxItem Content="12" IsSelected="True"/>
+                    <ComboBoxItem Content="14"/>
+                    <ComboBoxItem Content="16"/>
+                    <ComboBoxItem Content="18"/>
+                    <ComboBoxItem Content="24"/>
+                </ComboBox>
+
+                <Rectangle Width="1" Height="24" Fill="#CCCCCC" Margin="6,0"/>
+
+                <!-- Cor do texto -->
+                <Button Classes="fmt" Click="BtnCor_Click" ToolTip.Tip="Cor do texto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="A" HorizontalAlignment="Center"
+                                   FontWeight="Bold" FontSize="14"/>
+                        <Border x:Name="CorAtualBorder" Height="4" Width="20"
+                                Background="Black" CornerRadius="1"/>
+                    </StackPanel>
+                </Button>
+
+                <Rectangle Width="1" Height="24" Fill="#CCCCCC" Margin="6,0"/>
+
+                <!-- Alinhamento: ← ↔ → para esquerda / centro / direita -->
+                <ToggleButton x:Name="BtnAlignLeft"   Classes="fmt" IsChecked="True"
+                              Click="BtnAlign_Click" Tag="Left"
+                              ToolTip.Tip="Alinhar à esquerda">←</ToggleButton>
+                <ToggleButton x:Name="BtnAlignCenter" Classes="fmt"
+                              Click="BtnAlign_Click" Tag="Center"
+                              ToolTip.Tip="Centralizar">↔</ToggleButton>
+                <ToggleButton x:Name="BtnAlignRight"  Classes="fmt"
+                              Click="BtnAlign_Click" Tag="Right"
+                              ToolTip.Tip="Alinhar à direita">→</ToggleButton>
+
+                <Rectangle Width="1" Height="24" Fill="#CCCCCC" Margin="6,0"/>
+
+                <!-- Zoom visual -->
+                <Button Classes="mini" Click="BtnZoomMenos_Click" ToolTip.Tip="Diminuir zoom">−</Button>
+                <TextBlock x:Name="TxtZoom" VerticalAlignment="Center"
+                           Width="48" TextAlignment="Center" Text="100%" FontSize="13"
+                           ToolTip.Tip="Zoom visual (não afeta PDF)"/>
+                <Button Classes="mini" Click="BtnZoomMais_Click" ToolTip.Tip="Aumentar zoom">+</Button>
+
+            </WrapPanel>
+        </Border>
+
+        <!-- ===== ÁREA DO EDITOR ===== -->
+        <!-- Panel simples: sem ScrollViewer externo, AvaloniaEdit gerencia o scroll -->
+        <Panel Grid.Row="2" Background="#BBBBBB" PointerPressed="EditorPanel_PointerPressed">
+
+            <!-- Papel branco centralizado, simula folha térmica 58mm (219px = 58mm @ 96dpi) -->
+            <!-- Padding 19px = 5mm @ 96dpi, alinhado com a margem do PdfExporter (5mm) -->
+            <Border Width="219"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Stretch"
+                    Margin="0,8,0,0"
+                    BorderBrush="#999999" BorderThickness="1"
+                    Background="White">
+                <avEdit:TextEditor
+                    x:Name="Editor"
+                    FontFamily="Arial"
+                    FontSize="16"
+                    WordWrap="True"
+                    ShowLineNumbers="False"
+                    IsReadOnly="False"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto"
+                    Padding="19,5,19,5"
+                    Background="White"
+                    Foreground="Black"/>
+            </Border>
+        </Panel>
+
+        <!-- ===== BARRA DE STATUS ===== -->
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*,Auto"
+              Background="#F0F0F0" Height="42">
+            <Border Grid.Column="0" Grid.ColumnSpan="4"
+                    BorderBrush="#CCCCCC" BorderThickness="0,1,0,0"/>
+
+            <Button x:Name="BtnGerarPdf" Grid.Column="0" Content="Gerar PDF"
+                    Width="106" Height="32" Margin="6,0,4,0" FontSize="13"
+                    Click="BtnGerarPdf_Click"/>
+
+            <Button x:Name="BtnImprimir" Grid.Column="1" Content="Imprimir 🖨️"
+                    Width="120" Height="32" Margin="0,0,4,0" FontSize="13"
+                    Click="BtnImprimir_Click"/>
+
+            <TextBlock x:Name="TxtStatus" Grid.Column="2"
+                       Text="Pronto." VerticalAlignment="Center"
+                       Foreground="#555555" FontSize="13" Margin="4,0"/>
+
+            <Button x:Name="BtnVerLog" Grid.Column="3"
+                    Content="📋 Log" Width="80" Height="32" Margin="0,0,6,0" FontSize="13"
+                    Click="BtnVerLog_Click" IsVisible="False"
+                    ToolTip.Tip="Ver saída do Python"/>
+        </Grid>
+
+    </Grid>
+</Window>
