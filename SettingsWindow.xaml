@@ -1,0 +1,62 @@
+<Window x:Class="TiMiniEditor.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configurações"
+        Width="460" Height="260"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="130"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- python.exe -->
+        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center"
+                   Text="python.exe:" Margin="0,6"/>
+        <TextBox x:Name="TxtPythonPath" Grid.Row="0" Grid.Column="1"
+                 Height="24" Margin="0,6,4,6" VerticalContentAlignment="Center"/>
+        <Button Grid.Row="0" Grid.Column="2" Content="..." Width="28" Height="24"
+                Margin="0,6" Click="BtnPythonBrowse_Click" ToolTip="Procurar python.exe"/>
+
+        <!-- Script timiniprint.py -->
+        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"
+                   Text="timiniprint.py:" Margin="0,6"/>
+        <TextBox x:Name="TxtScriptPath" Grid.Row="1" Grid.Column="1"
+                 Height="24" Margin="0,6,4,6" VerticalContentAlignment="Center"/>
+        <Button Grid.Row="1" Grid.Column="2" Content="..." Width="28" Height="24"
+                Margin="0,6" Click="BtnScriptBrowse_Click" ToolTip="Procurar timiniprint.py"/>
+
+        <!-- Bluetooth (opcional) -->
+        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"
+                   Text="Bluetooth (nome):" Margin="0,6"
+                   ToolTip="Nome do dispositivo Bluetooth (opcional)"/>
+        <TextBox x:Name="TxtBluetooth" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                 Height="24" Margin="0,6" VerticalContentAlignment="Center"
+                 ToolTip="Deixe em branco para não usar Bluetooth"/>
+
+        <!-- Nota informativa -->
+        <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
+                   Text="Dica: caminhos relativos partem da pasta do executável."
+                   Foreground="#777777" FontSize="10" VerticalAlignment="Bottom" Margin="0,4"/>
+
+        <!-- Botões OK / Cancelar -->
+        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="OK" Width="80" Height="28" Margin="0,0,8,0"
+                    IsDefault="True" Click="BtnOk_Click"/>
+            <Button Content="Cancelar" Width="80" Height="28"
+                    IsCancel="True" Click="BtnCancelar_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

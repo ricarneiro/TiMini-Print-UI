@@ -1,0 +1,194 @@
+<Window x:Class="TiMiniEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TiMini Editor 🖨️"
+        Width="520" Height="620"
+        MinWidth="420" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- Estilo para os botões de formatação -->
+        <Style x:Key="FmtBtn" TargetType="Button">
+            <Setter Property="MinWidth" Value="30"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+        </Style>
+        <Style x:Key="FmtToggle" TargetType="ToggleButton">
+            <Setter Property="MinWidth" Value="30"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="#BDE3FF"/>
+                    <Setter Property="BorderBrush" Value="#4A90D9"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- ===== MENU ===== -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Arquivo">
+                <MenuItem Header="_Novo" Click="MenuNovo_Click" InputGestureText="Ctrl+N"/>
+                <Separator/>
+                <MenuItem Header="_Sair" Click="MenuSair_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Configurações" Click="MenuConfiguracoes_Click"/>
+            <MenuItem Header="_Log" Click="MenuVerLog_Click" ToolTip="Ver saída completa do Python"/>
+            <MenuItem Header="_Ajuda">
+                <MenuItem Header="_Sobre" Click="MenuSobre_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ===== TOOLBAR DE FORMATAÇÃO ===== -->
+        <ToolBarTray DockPanel.Dock="Top" IsLocked="True">
+            <ToolBar Band="1" BandIndex="1">
+                <!-- Bold / Italic / Underline -->
+                <ToggleButton x:Name="BtnBold" Style="{StaticResource FmtToggle}"
+                              FontWeight="Bold" Click="BtnBold_Click"
+                              ToolTip="Negrito (Ctrl+B)">B</ToggleButton>
+                <ToggleButton x:Name="BtnItalic" Style="{StaticResource FmtToggle}"
+                              FontStyle="Italic" Click="BtnItalic_Click"
+                              ToolTip="Itálico (Ctrl+I)">I</ToggleButton>
+                <ToggleButton x:Name="BtnUnderline" Style="{StaticResource FmtToggle}"
+                              Click="BtnUnderline_Click"
+                              ToolTip="Sublinhado (Ctrl+U)">
+                    <TextBlock TextDecorations="Underline">U</TextBlock>
+                </ToggleButton>
+
+                <Separator/>
+
+                <!-- Tamanho de fonte -->
+                <TextBlock VerticalAlignment="Center" Margin="2,0" Text="Tam:"/>
+                <ComboBox x:Name="CmbFontSize" Width="55" Height="24"
+                          SelectionChanged="CmbFontSize_SelectionChanged"
+                          ToolTip="Tamanho da fonte">
+                    <ComboBoxItem Content="8"/>
+                    <ComboBoxItem Content="10"/>
+                    <ComboBoxItem Content="12" IsSelected="True"/>
+                    <ComboBoxItem Content="14"/>
+                    <ComboBoxItem Content="16"/>
+                    <ComboBoxItem Content="18"/>
+                    <ComboBoxItem Content="24"/>
+                </ComboBox>
+
+                <Separator/>
+
+                <!-- Cor do texto -->
+                <Button Style="{StaticResource FmtBtn}" Click="BtnCor_Click"
+                        ToolTip="Cor do texto">
+                    <StackPanel Orientation="Vertical" Width="20">
+                        <TextBlock Text="A" HorizontalAlignment="Center" FontWeight="Bold"/>
+                        <Rectangle x:Name="RectCorAtual" Height="3" Fill="Black" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Separator/>
+
+                <!-- Alinhamento -->
+                <ToggleButton x:Name="BtnAlignLeft" Style="{StaticResource FmtToggle}"
+                              Click="BtnAlign_Click" Tag="Left" IsChecked="True"
+                              ToolTip="Alinhar à esquerda">≡</ToggleButton>
+                <ToggleButton x:Name="BtnAlignCenter" Style="{StaticResource FmtToggle}"
+                              Click="BtnAlign_Click" Tag="Center"
+                              ToolTip="Centralizar">≡</ToggleButton>
+                <ToggleButton x:Name="BtnAlignRight" Style="{StaticResource FmtToggle}"
+                              Click="BtnAlign_Click" Tag="Right"
+                              ToolTip="Alinhar à direita">≡</ToggleButton>
+
+                <Separator/>
+
+                <!-- Zoom visual (não afeta a impressão/PDF) -->
+                <Button Style="{StaticResource FmtBtn}" Width="26"
+                        Click="BtnZoomMenos_Click" ToolTip="Diminuir zoom (visual)">−</Button>
+                <TextBlock x:Name="TxtZoom" VerticalAlignment="Center"
+                           Width="40" TextAlignment="Center" Text="100%"
+                           ToolTip="Zoom atual (apenas visual)"/>
+                <Button Style="{StaticResource FmtBtn}" Width="26"
+                        Click="BtnZoomMais_Click" ToolTip="Aumentar zoom (visual)">+</Button>
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- ===== BARRA INFERIOR ===== -->
+        <StatusBar DockPanel.Dock="Bottom" Height="32">
+            <StatusBarItem>
+                <Button x:Name="BtnGerarPdf" Content="Gerar PDF" Width="90"
+                        Click="BtnGerarPdf_Click" Padding="6,2" Cursor="Hand"/>
+            </StatusBarItem>
+            <StatusBarItem>
+                <Button x:Name="BtnImprimir" Content="Imprimir 🖨️" Width="100"
+                        Click="BtnImprimir_Click" Padding="6,2" Cursor="Hand"/>
+            </StatusBarItem>
+            <!-- Status ocupa o espaço disponível -->
+            <StatusBarItem>
+                <TextBlock x:Name="TxtStatus" Text="Pronto." VerticalAlignment="Center"
+                           Foreground="#555555" FontSize="11" Margin="6,0" MinWidth="140"/>
+            </StatusBarItem>
+            <!-- Separador e botão de log fixado à direita -->
+            <StatusBarItem HorizontalAlignment="Right">
+                <Button x:Name="BtnVerLog" Content="📋 Log" Width="68"
+                        Click="BtnVerLog_Click" Padding="4,2" Cursor="Hand"
+                        ToolTip="Ver saída completa do Python"
+                        Visibility="Collapsed"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- ===== ÁREA PRINCIPAL: ScrollViewer com zoom visual ===== -->
+        <ScrollViewer DockPanel.Dock="Top"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Background="#BBBBBB">
+            <Grid Margin="8,6,8,6">
+                <!-- ScaleTransform nomeada: controlada pelos botões +/- -->
+                <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="EditorZoom" ScaleX="1" ScaleY="1"/>
+                </Grid.LayoutTransform>
+
+                <Grid.ColumnDefinitions>
+                    <!-- Margem esquerda livre -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- Coluna da "folha" de 48mm (≈181px @ 96dpi) -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- Margem direita livre -->
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Fundo cinza representa o que fica fora do papel térmico -->
+                <Rectangle Grid.Column="0" Fill="#DDDDDD"/>
+                <Rectangle Grid.Column="2" Fill="#DDDDDD"/>
+
+                <!-- "Folha" de 48mm de área imprimível -->
+                <Border Grid.Column="1" Width="181"
+                        BorderBrush="#999999" BorderThickness="1"
+                        Background="White">
+                    <RichTextBox x:Name="RichEditor"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 AcceptsReturn="True"
+                                 SpellCheck.IsEnabled="False"
+                                 FontFamily="Arial" FontSize="12"
+                                 Padding="5"
+                                 SelectionChanged="RichEditor_SelectionChanged"
+                                 MinHeight="500">
+                        <RichTextBox.Document>
+                            <FlowDocument PageWidth="181">
+                                <Paragraph>
+                                    <Run></Run>
+                                </Paragraph>
+                            </FlowDocument>
+                        </RichTextBox.Document>
+                    </RichTextBox>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

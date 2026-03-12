@@ -1,0 +1,44 @@
+# Build results
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet
+*.nupkg
+packages/
+.nuget/
+
+# Arquivos de publicação
+publish/
+**/Properties/PublishProfiles/
+
+# Configurações locais (contém caminhos e dados sensíveis)
+appsettings.json
+
+# PDF temporário gerado pelo app
+ultimo_envio.pdf
+
+# Arquivos do TiMini-Print copiados localmente (têm repositório próprio)
+timiniprint/timiniprint/
+timiniprint/docs/
+timiniprint/tests/
+timiniprint/tools/
+timiniprint/requirements*.txt
+timiniprint/LICENSE
+timiniprint/README.md
+timiniprint/*.jpg
+timiniprint/.gitignore
+
+# Claude Code
+.claude/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
