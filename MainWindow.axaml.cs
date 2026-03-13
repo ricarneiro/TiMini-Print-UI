@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using AvaloniaEdit;
 using System.Diagnostics;
 using System.IO;
+using TiMiniPrint;
 
 namespace TiMiniEditor;
 
@@ -281,31 +282,41 @@ public partial class MainWindow : Window
         TxtStatus.Text = "Preparando impressão...";
         try
         {
-            var tmpPdf = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ultimo_envio.pdf");
+            // Salva o PDF no diretório base do projeto (bin/Debug) de forma visível
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            var tmpPdf  = Path.Combine(baseDir, "ultimo_envio.pdf");
+            
             _doc.FullText = Editor.Text;
             new PdfExporter().Export(_doc, tmpPdf);
+            
+            // Log para o usuário saber onde o PDF foi salvo
+            System.Diagnostics.Debug.WriteLine($"PDF gerado em: {tmpPdf}");
+            _logBuffer.AppendLine($"PDF gerado em: {tmpPdf}");
 
-            TxtStatus.Text = "Enviando para impressão...";
+            TxtStatus.Text = _settings.UsePythonBackend
+                ? "Enviando para impressão (Python)..."
+                : "Enviando para impressão (nativo)...";
 
-            var scriptPath = _settings.TiMiniScriptPath;
-            if (!Path.IsPathRooted(scriptPath))
-                scriptPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, scriptPath);
+            var printer = ThermalPrinterFactory.Create(
+                _settings.UsePythonBackend,
+                _settings.PythonPath,
+                _settings.TiMiniScriptPath);
 
-            var scriptDir  = Path.GetDirectoryName(scriptPath)!;
-            var scriptFile = Path.GetFileName(scriptPath);
+            var progress = new Progress<string>(msg =>
+                Dispatcher.UIThread.InvokeAsync(() => TxtStatus.Text = msg));
+            var request = new PrintRequest(tmpPdf, _settings.BluetoothName, Progress: progress);
+            var resultado = await printer.PrintAsync(request);
 
-            var args = scriptFile;
-            if (!string.IsNullOrWhiteSpace(_settings.BluetoothName))
-                args += $" --bluetooth \"{_settings.BluetoothName}\"";
-            args += $" \"{tmpPdf}\"";
+            AppendLog(DateTime.Now, resultado, tmpPdf);
 
-            var resultado = await ExecutarPythonAsync(_settings.PythonPath, args, scriptDir);
-            AppendLog(DateTime.Now, _settings.PythonPath, args, tmpPdf,
-                      resultado.Saida, resultado.Erro, resultado.ExitCode);
-
-            TxtStatus.Text = resultado.ExitCode == 0
+            TxtStatus.Text = resultado.Success
                 ? "Impressão concluída. (ver Log)"
-                : $"Python saiu com código {resultado.ExitCode}. (ver Log)";
+                : $"Falha na impressão (código {resultado.ExitCode}). (ver Log)";
+        }
+        catch (NotImplementedException nie)
+        {
+            TxtStatus.Text = "Backend nativo não disponível.";
+            await MostrarMensagem("Backend nativo (Fase 2)", nie.Message);
         }
         catch (Exception ex)
         {
@@ -319,47 +330,23 @@ public partial class MainWindow : Window
     }
 
     // =========================================================
-    // PYTHON
-    // =========================================================
-
-    private Task<(int ExitCode, string Saida, string Erro)> ExecutarPythonAsync(
-        string python, string args, string workingDir)
-    {
-        return Task.Run(() =>
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName               = "cmd.exe",
-                Arguments              = $"/c {python} {args}",
-                WorkingDirectory       = workingDir,
-                RedirectStandardOutput = true,
-                RedirectStandardError  = true,
-                UseShellExecute        = false,
-                CreateNoWindow         = true
-            };
-            using var proc = Process.Start(psi)
-                ?? throw new InvalidOperationException("Não foi possível iniciar o processo Python.");
-            var saida = proc.StandardOutput.ReadToEnd();
-            var erro  = proc.StandardError.ReadToEnd();
-            proc.WaitForExit();
-            return (proc.ExitCode, saida, erro);
-        });
-    }
-
-    // =========================================================
     // LOG
     // =========================================================
 
-    private void AppendLog(DateTime quando, string python, string args, string pdfPath,
-                           string saida, string erro, int exitCode)
+    private void AppendLog(DateTime quando, TiMiniPrint.PrintResult resultado, string pdfPath)
     {
         _logBuffer.AppendLine(new string('─', 60));
-        _logBuffer.AppendLine($"[{quando:yyyy-MM-dd HH:mm:ss}]  exit={exitCode}");
+        _logBuffer.AppendLine($"[{quando:yyyy-MM-dd HH:mm:ss}]  exit={resultado.ExitCode}  ok={resultado.Success}");
         _logBuffer.AppendLine($"pdf: {pdfPath}");
-        _logBuffer.AppendLine($"cmd: {python} {args}");
-        if (!string.IsNullOrWhiteSpace(saida)) { _logBuffer.AppendLine("── stdout ──"); _logBuffer.AppendLine(saida.TrimEnd()); }
-        if (!string.IsNullOrWhiteSpace(erro))  { _logBuffer.AppendLine("── stderr ──"); _logBuffer.AppendLine(erro.TrimEnd());  }
-        if (string.IsNullOrWhiteSpace(saida) && string.IsNullOrWhiteSpace(erro))
+        _logBuffer.AppendLine($"backend: {(_settings.UsePythonBackend ? "Python" : "Nativo C#")}");
+        if (!string.IsNullOrWhiteSpace(resultado.ErrorMessage))
+        { _logBuffer.AppendLine("── erro ──"); _logBuffer.AppendLine(resultado.ErrorMessage.TrimEnd()); }
+        if (!string.IsNullOrWhiteSpace(resultado.Stdout))
+        { _logBuffer.AppendLine("── stdout ──"); _logBuffer.AppendLine(resultado.Stdout.TrimEnd()); }
+        if (!string.IsNullOrWhiteSpace(resultado.Stderr))
+        { _logBuffer.AppendLine("── stderr ──"); _logBuffer.AppendLine(resultado.Stderr.TrimEnd()); }
+        if (string.IsNullOrWhiteSpace(resultado.Stdout) && string.IsNullOrWhiteSpace(resultado.Stderr)
+            && string.IsNullOrWhiteSpace(resultado.ErrorMessage))
             _logBuffer.AppendLine("(sem saída)");
         _logBuffer.AppendLine();
 

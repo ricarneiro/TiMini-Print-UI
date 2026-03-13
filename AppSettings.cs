@@ -17,11 +17,18 @@ public class AppSettings
     /// <summary>Nome do dispositivo Bluetooth (opcional)</summary>
     public string BluetoothName { get; set; } = "";
 
+    /// <summary>
+    /// Quando true, usa o script Python (timiniprint.py) para imprimir.
+    /// Quando false, usa o backend nativo C# (TiMiniPrint.NativePrintBackend).
+    /// </summary>
+    public bool UsePythonBackend { get; set; } = true;
+
     public AppSettings Clone() => new()
     {
         PythonPath       = PythonPath,
         TiMiniScriptPath = TiMiniScriptPath,
-        BluetoothName    = BluetoothName
+        BluetoothName    = BluetoothName,
+        UsePythonBackend = UsePythonBackend
     };
 
     // Caminho do arquivo de configurações (mesmo diretório do executável)

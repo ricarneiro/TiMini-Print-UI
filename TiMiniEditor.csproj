@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TiMiniEditor</AssemblyName>
@@ -13,13 +13,24 @@
 
   <ItemGroup>
     <!-- UI: Avalonia (cross-platform, substitui WPF) -->
-    <PackageReference Include="Avalonia"              Version="11.2.2" />
-    <PackageReference Include="Avalonia.Desktop"      Version="11.2.2" />
+    <PackageReference Include="Avalonia" Version="11.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.2" />
     <!-- Editor de texto rico para Avalonia -->
-    <PackageReference Include="Avalonia.AvaloniaEdit"  Version="11.2.2" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="11.2.2" />
     <!-- Geração de PDF -->
-    <PackageReference Include="PdfSharp"              Version="6.2.0"  />
+    <PackageReference Include="PdfSharp" Version="6.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Excluir os .cs da subpasta TiMiniPrint — ela é um projeto separado referenciado abaixo -->
+    <Compile Remove="TiMiniPrint\**" />
+    <EmbeddedResource Remove="TiMiniPrint\**" />
+    <None Remove="TiMiniPrint\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="TiMiniPrint\TiMiniPrint.csproj" />
   </ItemGroup>
 
 </Project>

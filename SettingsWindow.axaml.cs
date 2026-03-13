@@ -12,9 +12,10 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         Settings = settings.Clone();
-        TxtPythonPath.Text = Settings.PythonPath;
-        TxtScriptPath.Text = Settings.TiMiniScriptPath;
-        TxtBluetooth.Text  = Settings.BluetoothName;
+        TxtPythonPath.Text    = Settings.PythonPath;
+        TxtScriptPath.Text    = Settings.TiMiniScriptPath;
+        TxtBluetooth.Text     = Settings.BluetoothName;
+        ChkUsePython.IsChecked = Settings.UsePythonBackend;
     }
 
     private async void BtnPythonBrowse_Click(object? sender, RoutedEventArgs e)
@@ -56,6 +57,7 @@ public partial class SettingsWindow : Window
         Settings.PythonPath       = TxtPythonPath.Text?.Trim() ?? "";
         Settings.TiMiniScriptPath = TxtScriptPath.Text?.Trim() ?? "";
         Settings.BluetoothName    = TxtBluetooth.Text?.Trim() ?? "";
+        Settings.UsePythonBackend = ChkUsePython.IsChecked == true;
         Close(true);
     }
 
